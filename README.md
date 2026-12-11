@@ -1,27 +1,52 @@
-# Verona
+# Accelengine · Centralized Logs Module
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 1.4.8.
+Internship project at **Discovery Intech** (Tunis, June to August 2024).
+I designed and built the **centralized logs module** of Accelengine, an internal ERP framework: operators can browse every server log file from the web UI and read it, without SSH access to the machines.
 
-## Development server
+![Java](https://img.shields.io/badge/Java_11-Spring_Boot-6DB33F?logo=springboot&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-13-DD0031?logo=angular&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![SonarQube](https://img.shields.io/badge/SonarQube-quality-4E9BCD?logo=sonarqube&logoColor=white)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## The problem
 
-## Code scaffolding
+Debugging the ERP meant connecting to servers and searching log folders by hand. Support teams needed one place to find and read logs safely.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## What I built
 
-## Build
+- **REST API (Spring Boot)** in `backend/accelengine-modules/module-logs`
+  - `POST /listlogfiles` returns the log folders and files as a tree
+  - `POST /getlogcontentbypath` returns the content of a selected file
+  - Hexagonal architecture: `domain`, `port/in`, `usecase`, `adapter/api`, with a unit test for the use case
+  - Module installer that registers the menus and translations (`logs_menus.csv`, `logs_translate.csv`)
+- **Angular 13 UI** in `frontend/accelengine-modules/module-logs`
+  - File explorer with a tree view of log folders, filtering, and a log viewer
+  - Lazy-loaded module with its own routing
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `-prod` flag for a production build.
+## Architecture
 
-## Running unit tests
+```
+Angular (nginx)  ──HTTP──>  Spring Boot API  ──>  log files on the server
+     :4500                      :8088
+                                  │
+                                  └──> PostgreSQL 12 (application data)
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Run it locally
 
-## Running end-to-end tests
+```bash
+docker compose up --build
+# Front-end: http://localhost:4500
+# API:       http://localhost:8088
+```
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+The stack is defined in `docker-compose.yml` (PostgreSQL, Spring Boot back-end, Angular front-end served by nginx). Code quality settings are in `sonar-project.properties`.
 
-## Further help
+## Tech stack
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+Java 11 · Spring Boot · Gradle · Angular 13 · TypeScript · PostgreSQL · Docker · Docker Compose · nginx · SonarQube
+
+---
+
+**Ala Daas**, Cloud & DevOps Engineer · [LinkedIn](https://www.linkedin.com/in/ala-daas-915b48254/) · ala.daas@esprit.tn
